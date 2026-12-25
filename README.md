@@ -1,69 +1,73 @@
-# Konsol Tabanlı Metin Editörü (ConsoleNotepad)
+# Console Notepad
 
-Bu proje, C dili ile sıfırdan geliştirilmiş, Windows konsolunda çalışan modüler bir metin editörüdür. Kullanıcı, terminal üzerinden metin dosyalarını açabilir, düzenleyebilir, kaydedebilir ve bir dosya gezgini aracılığıyla dosyalar arasında gezinebilir.
+[![Build](https://github.com/ceylintacr/console-notepad/actions/workflows/build.yml/badge.svg)](https://github.com/ceylintacr/console-notepad/actions/workflows/build.yml)
+![C11](https://img.shields.io/badge/C-C11-6E5A7E)
+![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-6E5A7E)
 
-Editör; metin tamponu yönetimi, imleç hareketi, ekran çizimi, dosya işlemleri ve geri alma (undo) gibi sorumlulukları ayrı modüllere bölerek temiz ve genişletilebilir bir mimari ile tasarlanmıştır.
+**English** · [Türkçe](README.tr.md)
 
----
+A text editor that runs in the Windows console, written in C with no library other than the Windows API. The interface is in Turkish.
 
-## Projenin Amacı
-- C dili ile düşük seviyeli metin düzenleme mantığını sıfırdan kurmak
-- Metni satır bazlı bir tamponda (buffer) tutmak ve yönetmek
-- İmleç hareketi ve ekran çizimini elle kontrol etmek
-- Dosya açma / kaydetme işlemlerini gerçekleştirmek
-- Dosya gezgini ile dizin içindeki dosyalar arasında geçiş yapmak
-- Geri alma (undo) desteği sağlamak
-- Tüm bu işlevleri modüler ve okunabilir bir yapıda toplamak
+<p align="center"><img src="docs/demo.gif" alt="Opening a file, typing, searching, replacing a word everywhere and undoing it" width="720"></p>
+<p align="center"><sub>Opening a file, searching as you type, replacing a word everywhere, then undoing it in one step.</sub></p>
 
----
+## What it does
 
-## Mimari ve Modüller
-| Modül | Görevi |
+- Opens files from a built-in file browser or from the command line.
+- Undo and redo work word by word. Pasting, deleting a selection and replacing all count as one step.
+- Search finds matches as you type and ignores case.
+- Selection, word jumps and the Windows clipboard work as in other editors.
+- Asks before unsaved text is lost.
+
+| Key | Action |
 |---|---|
-| `main.c` | Programın giriş noktası; editörü başlatır ve ana tuş döngüsünü yönetir |
-| `editor.c` / `editor.h` | Editörün genel durumunu tutar, tuş girişlerini ilgili işlemlere yönlendirir |
-| `buffer.c` / `buffer.h` | Metnin satır bazlı tutulduğu tampon yapısı |
-| `cursor.c` / `cursor.h` | İmleç konumu ve hareket mantığı |
-| `screen.c` / `screen.h` | Konsol ekranının çizimi ve temizlenmesi |
-| `file.c` / `file.h` | Dosya okuma ve yazma (açma/kaydetme) işlemleri |
-| `file_browser.c` / `file_browser.h` | Dizin içindeki dosyaları listeleyip seçme arayüzü |
-| `tool_box.c` / `tool_box.h` | Üst bilgi / araç çubuğunun (toolbox) çizimi |
-| `undo.c` / `undo.h` | Yapılan değişiklikleri geri alma desteği |
+| `Ctrl+S`, `Ctrl+Shift+S` | Save, save as |
+| `Ctrl+O`, `Ctrl+N` | Open, new file |
+| `Ctrl+Z`, `Ctrl+Y` | Undo, redo |
+| `Ctrl+F`, `F3`, `Shift+F3` | Find, next, previous |
+| `Ctrl+H` | Replace all |
+| `Shift` + arrows, `Ctrl+A` | Select, select all |
+| `F1` | All shortcuts |
+| `Ctrl+Q` | Quit |
 
----
+## Build
 
-## Çalışma Prensibi
-1. Program başlatıldığında konsol UTF-8 moduna alınır ve editör başlatılır.
-2. Ekran temizlenir, araç çubuğu çizilir ve metin editörü ekrana render edilir.
-3. Ana döngü, kullanıcının bastığı tuşları Enter beklemeden anlık olarak okur (`_getch`).
-4. Her tuş, editör tarafından ilgili işleme (yazma, silme, imleç hareketi, kaydetme, geri alma vb.) yönlendirilir.
-5. Yalnızca gerektiğinde ekran yeniden çizilerek performanslı bir görüntüleme sağlanır.
-6. Çıkış komutu verildiğinde tampon belleği serbest bırakılır ve program sonlanır.
+You need `gcc` from MinGW-w64.
 
----
-
-## Kullanılan Teknolojiler
-- C (Windows konsol uygulaması)
-- `windows.h` ve `conio.h` (anlık tuş okuma, konsol kontrolü)
-- UTF-8 konsol çıktısı (`SetConsoleOutputCP`)
-- Modüler dosya yapısı (her sorumluluk ayrı .c/.h çiftinde)
-- Manuel bellek yönetimi
-- Harici kütüphane KULLANILMAMIŞTIR
-
----
-
-## Derleme ve Çalıştırma
-
-### Batch betiği ile (Windows)
-Depodaki `b.bat` betiği tüm kaynak dosyaları derler:
-```bash
-b.bat
+```bat
+.\build.bat
+.\notdefteri.exe notes.txt
 ```
 
-### gcc ile (elle)
-```bash
-gcc main.c editor.c buffer.c cursor.c screen.c file.c file_browser.c tool_box.c undo.c -o notepad
-notepad.exe
+`.\build.bat test` runs the tests.
+
+## How it is put together
+
+```
+├── src/
+│   ├── main.c          shortcuts, questions, open and save
+│   ├── editor.c        the text, selection, search, undo
+│   ├── buffer.c        text in memory
+│   ├── cursor.c        lines, words and columns
+│   ├── undo.c          history of changes
+│   ├── utf8.c          letters that take more than one byte
+│   ├── file.c          reading and writing files
+│   ├── screen.c        drawing
+│   ├── file_browser.c  choosing a file or folder
+│   └── console.c       keys, output and clipboard
+├── tests/
+└── build.bat
 ```
 
-> Not: Proje `conio.h` ve `windows.h` kullandığı için Windows ortamında derlenip çalıştırılmalıdır.
+- **Every change goes through one function.** It records what was removed and what was added, so undo cannot miss an operation. A test makes random edits, undoes all of them and checks that the first text is back.
+- **Turkish letters take two bytes in UTF-8.** The cursor moves by letter, not by byte.
+- **Search treats I, ı, İ and i as the same letter,** so `istanbul` finds `İSTANBUL`. Replace is stricter and changes exact matches only.
+- **Saving writes a temporary file first,** then puts it in place of the old one. If writing fails, the old file is untouched.
+- **Files keep their line endings.** Old Turkish files (Windows-1254) are converted to UTF-8.
+
+## Limits
+
+- Windows only, and files up to 64 MB.
+- Long lines scroll sideways. They do not wrap.
+- Closing the console window with the mouse does not ask about unsaved text.
+- Emoji made of several parts, such as families, may be drawn wider than they are.
